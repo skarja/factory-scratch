@@ -1,5 +1,5 @@
 const ALPHABET = 'abcdefghijkmnopqrstuvwxyz23456789'; // no l, 0, 1 — they misread aloud
-const CODE_LENGTH = 7;
+const CODE_LENGTH = 6;
 
 /** A short code. Not a hash: two calls for the same URL give different codes. */
 export function makeCode() {
