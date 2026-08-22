@@ -70,6 +70,36 @@ test('the 11th POST within the window is rate limited', async () => {
   assert.deepEqual(JSON.parse(res.body), { error: 'too many requests' });
 });
 
+test('POST /links with a code field stores under that code', async () => {
+  const res = await call('POST', '/links', { url: 'https://example.com', code: 'mylink' });
+  assert.equal(res.status, 201);
+  assert.deepEqual(JSON.parse(res.body), { code: 'mylink' });
+  const redirect = await call('GET', '/mylink');
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.location, 'https://example.com/');
+});
+
+test('a code already held by another link is rejected, not silently overwritten', async () => {
+  await call('POST', '/links', { url: 'https://example.com/first', code: 'taken' });
+  const res = await call('POST', '/links', { url: 'https://example.com/second', code: 'taken' });
+  assert.equal(res.status, 409);
+  assert.deepEqual(JSON.parse(res.body), { error: 'code already in use' });
+  const redirect = await call('GET', '/taken');
+  assert.equal(redirect.headers.location, 'https://example.com/first');
+});
+
+test('a code that is not url-safe is rejected', async () => {
+  const res = await call('POST', '/links', { url: 'https://example.com', code: 'a/b' });
+  assert.equal(res.status, 400);
+  assert.deepEqual(JSON.parse(res.body), { error: 'code must be url-safe' });
+});
+
+test('a code colliding with the /stats route is rejected', async () => {
+  const res = await call('POST', '/links', { url: 'https://example.com', code: 'stats' });
+  assert.equal(res.status, 400);
+  assert.deepEqual(JSON.parse(res.body), { error: 'code must be url-safe' });
+});
+
 test('after the window passes the same client can create links again', async (t) => {
   t.mock.timers.enable({ apis: ['Date'] });
   for (let i = 0; i < 10; i++) {

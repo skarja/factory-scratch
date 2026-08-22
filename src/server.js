@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { LinkStore } from './store.js';
-import { isShortenable } from './validate.js';
+import { isShortenable, isValidCode } from './validate.js';
 
 const store = new LinkStore();
 
@@ -38,14 +38,22 @@ export const handler = async (req, res) => {
     }
     let raw = '';
     for await (const chunk of req) raw += chunk;
-    let url;
+    let url, code;
     try {
-      ({ url } = JSON.parse(raw));
+      ({ url, code } = JSON.parse(raw));
     } catch {
       return json(res, 400, { error: 'body must be JSON' });
     }
     if (!isShortenable(url)) return json(res, 400, { error: 'url must be http or https' });
-    return json(res, 201, { code: store.save(url) });
+    if (code !== undefined && !isValidCode(code)) return json(res, 400, { error: 'code must be url-safe' });
+    try {
+      return json(res, 201, { code: store.save(url, { code }) });
+    } catch (err) {
+      if (err instanceof RangeError && err.message === 'code already in use') {
+        return json(res, 409, { error: 'code already in use' });
+      }
+      throw err;
+    }
   }
 
   if (req.method === 'DELETE' && pathname.startsWith('/links/')) {

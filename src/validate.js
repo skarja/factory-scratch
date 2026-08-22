@@ -73,3 +73,17 @@ export function normalize(input) {
   url.hash = '';
   return url.href;
 }
+
+// Route names a caller-supplied code must not collide with, or the link
+// becomes permanently unreachable behind that route's own handler.
+const RESERVED_CODES = new Set(['stats']);
+
+/**
+ * Is this a code a caller may pick for their own link? Url-path-safe
+ * charset, bounded length, and not a reserved route name.
+ */
+export function isValidCode(code) {
+  if (typeof code !== 'string' || code.length === 0) return false;
+  if (!/^[a-zA-Z0-9_-]{1,64}$/.test(code)) return false;
+  return !RESERVED_CODES.has(code);
+}

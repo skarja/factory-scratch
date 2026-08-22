@@ -16,11 +16,15 @@ export class LinkStore {
     this.#max = max ?? Infinity;
   }
 
-  save(url, { ttlMs } = {}) {
+  save(url, { code, ttlMs } = {}) {
     if (this.#links.size >= this.#max) throw new RangeError('store is full');
     url = normalize(url);
-    let code = makeCode();
-    while (this.#links.has(code)) code = makeCode();
+    if (code !== undefined) {
+      if (this.#links.has(code)) throw new RangeError('code already in use');
+    } else {
+      code = makeCode();
+      while (this.#links.has(code)) code = makeCode();
+    }
     const expiresAt = ttlMs !== undefined ? Date.now() + ttlMs : null;
     this.#links.set(code, { url, createdAt: new Date().toISOString(), hits: 0, expiresAt });
     return code;

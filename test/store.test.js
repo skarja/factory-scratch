@@ -55,6 +55,28 @@ test('save stores the normalised form, not the raw input', () => {
   assert.equal(s.resolve(code), 'https://example.com/a');
 });
 
+test('save with a code stores under it', () => {
+  const s = new LinkStore();
+  const code = s.save('https://example.com', { code: 'mylink' });
+  assert.equal(code, 'mylink');
+  assert.equal(s.resolve('mylink'), 'https://example.com/');
+});
+
+test('save rejects a code already taken', () => {
+  const s = new LinkStore();
+  s.save('https://example.com/1', { code: 'taken' });
+  assert.throws(() => s.save('https://example.com/2', { code: 'taken' }), { name: 'RangeError', message: 'code already in use' });
+  assert.equal(s.resolve('taken'), 'https://example.com/1');
+});
+
+test('a custom code can carry a ttl', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const s = new LinkStore();
+  s.save('https://example.com', { code: 'mylink', ttlMs: 1000 });
+  t.mock.timers.tick(1000);
+  assert.equal(s.resolve('mylink'), null);
+});
+
 test('resolve returns null once the ttl has passed', (t) => {
   t.mock.timers.enable({ apis: ['Date'] });
   const s = new LinkStore();

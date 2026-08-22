@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isShortenable, normalize } from '../src/validate.js';
+import { isShortenable, normalize, isValidCode } from '../src/validate.js';
 
 test('accepts http and https', () => {
   assert.equal(isShortenable('http://example.com'), true);
@@ -81,4 +81,30 @@ test('normalize preserves a non-default port', () => {
 
 test('normalize leaves the query string and its order untouched', () => {
   assert.equal(normalize('https://example.com/a?b=2&a=1'), 'https://example.com/a?b=2&a=1');
+});
+
+test('isValidCode accepts a plain alphanumeric code', () => {
+  assert.equal(isValidCode('mylink'), true);
+  assert.equal(isValidCode('my-link_2'), true);
+});
+
+test('isValidCode rejects a code with a slash', () => {
+  assert.equal(isValidCode('a/b'), false);
+});
+
+test('isValidCode rejects the empty string', () => {
+  assert.equal(isValidCode(''), false);
+});
+
+test('isValidCode rejects a code over 64 characters', () => {
+  assert.equal(isValidCode('a'.repeat(65)), false);
+});
+
+test('isValidCode rejects a non-string', () => {
+  assert.equal(isValidCode(123), false);
+  assert.equal(isValidCode(null), false);
+});
+
+test('isValidCode rejects a code that collides with the /stats route', () => {
+  assert.equal(isValidCode('stats'), false);
 });
