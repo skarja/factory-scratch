@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isShortenable } from '../src/validate.js';
+import { isShortenable, normalize } from '../src/validate.js';
 
 test('accepts http and https', () => {
   assert.equal(isShortenable('http://example.com'), true);
@@ -64,4 +64,21 @@ test('rejects the deprecated IPv4-compatible IPv6 form', () => {
   // URL normalises [::127.0.0.1] to [::7f00:1] — not the ::ffff: mapped form.
   assert.equal(isShortenable('http://[::127.0.0.1]/'), false);
   assert.equal(isShortenable('http://[::10.0.0.1]/'), false);
+});
+
+test('normalize strips the fragment and lowercases the host', () => {
+  assert.equal(normalize('https://Example.COM/a#frag'), 'https://example.com/a');
+});
+
+test('normalize drops the default port for the scheme', () => {
+  assert.equal(normalize('https://example.com:443/a'), 'https://example.com/a');
+  assert.equal(normalize('http://example.com:80/a'), 'http://example.com/a');
+});
+
+test('normalize preserves a non-default port', () => {
+  assert.equal(normalize('https://example.com:8443/a'), 'https://example.com:8443/a');
+});
+
+test('normalize leaves the query string and its order untouched', () => {
+  assert.equal(normalize('https://example.com/a?b=2&a=1'), 'https://example.com/a?b=2&a=1');
 });
