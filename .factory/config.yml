@@ -3,6 +3,12 @@
 # Deliberately minimal: this repo exists to exercise the stations, so every
 # optional block is off. No backlog file, no staging, no lanes worth locking.
 
+# The command that prints the token, never the token. A credential in a
+# versioned config is a credential in a diff, a clone, and a backup.
+# Set up 2026-08-22; prove it with `factory-token-check`, which attempts a real
+# push rather than reading the advertised scopes.
+github_token_from: security find-generic-password -s factory-scratch -w
+
 project:     linkbin
 conventions: [CLAUDE.md]
 lessons_file: docs/factory-lessons.md
