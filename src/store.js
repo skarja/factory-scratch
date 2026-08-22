@@ -24,6 +24,11 @@ export class LinkStore {
     return link.url;
   }
 
+  /** Deletes the link. Returns whether there was one to delete. */
+  remove(code) {
+    return this.#links.delete(code);
+  }
+
   stats(code) {
     return this.#links.get(code) ?? null;
   }

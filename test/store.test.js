@@ -18,3 +18,11 @@ test('counts hits', () => {
   s.resolve(code); s.resolve(code);
   assert.equal(s.stats(code).hits, 2);
 });
+
+test('remove deletes, and reports whether it did', () => {
+  const s = new LinkStore();
+  const code = s.save('https://example.com');
+  assert.equal(s.remove(code), true);
+  assert.equal(s.resolve(code), null);
+  assert.equal(s.remove(code), false);
+});

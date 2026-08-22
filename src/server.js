@@ -25,6 +25,16 @@ export const handler = async (req, res) => {
     return json(res, 201, { code: store.save(url) });
   }
 
+  if (req.method === 'DELETE' && pathname.startsWith('/links/')) {
+    if (!store.remove(pathname.slice('/links/'.length))) {
+      return json(res, 404, { error: 'no such code' });
+    }
+    // 204 carries no body, so it cannot go through json() — that helper always
+    // writes one. Second exception to the JSON rule, alongside the redirect.
+    res.writeHead(204);
+    return res.end();
+  }
+
   if (req.method === 'GET' && pathname.startsWith('/links/')) {
     const stats = store.stats(pathname.slice('/links/'.length));
     if (!stats) return json(res, 404, { error: 'no such code' });
