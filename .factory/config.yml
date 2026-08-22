@@ -1,6 +1,10 @@
 # .factory/config.yml - built with the config builder.
 # Run factory-doctor after saving: this file can be right and the machine still wrong.
 
+# The kill switch. Set false and every tick stands down before the lock, before
+# any station, before anything is written. Say why on this line when you do.
+enabled: true
+
 project: linkbin
 
 # A command that PRINTS the token, never the token.
