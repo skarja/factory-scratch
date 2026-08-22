@@ -1,81 +1,93 @@
-# linkbin — the factory's proving ground.
-#
-# Deliberately minimal: this repo exists to exercise the stations, so every
-# optional block is off. No backlog file, no staging, no lanes worth locking.
+# .factory/config.yml - built with the config builder.
+# Run factory-doctor after saving: this file can be right and the machine still wrong.
 
-# The command that prints the token, never the token. A credential in a
-# versioned config is a credential in a diff, a clone, and a backup.
-# Set up 2026-08-22; prove it with `factory-token-check`, which attempts a real
-# push rather than reading the advertised scopes.
+project: linkbin
+
+# A command that PRINTS the token, never the token.
 github_token_from: security find-generic-password -s factory-scratch -w
 
-project:     linkbin
-conventions: [CLAUDE.md]
+conventions:
+  - CLAUDE.md
 lessons_file: docs/factory-lessons.md
 lessons_max: 25
-explore:     delegate                   # no graph here — hand lookups to a cheap explorer
+explore: delegate
 explore_fallback: allow
-timezone:    Asia/Kolkata
-gate:        ./scripts/factory-gate.sh
-branch:      "claude/i{issue}-{slug}"
+timezone: IST
+
+gate: ./scripts/factory-gate.sh
 
 lanes:
-  exclusive: {}                         # nothing hot enough yet — measure, don't invent
+  exclusive: {}                         # nothing hot enough yet - measure, don't invent
   serialize: []
 
-# Not "review this harder" -- that is security_paths below. This is do not
-# touch, at any station, for any reason. The architect checks the declared
-# files against it before writing a spec; QA checks the actual diff before
-# approving. An item that requires one of these is a wrong item.
 forbidden_paths:
-  - .factory/**            # the factory's own budget, caps, and this list
-  - .github/workflows/**   # what CI runs is not the factory's to change
-
+  - ".factory/**"
+  - ".github/workflows/**"
+  - "**/migrations/*/migration.sql"
 security_paths:
   - src/validate.js                     # the only thing standing between a code and a payload
 
-run_order: [ship, qa, builder, architect, triage]
+run_order: [ship, qa, builder, architect, triage]   # drain before you feed
+design_timing: just-in-time
 budget_minutes: 30
 notify: "cat >> .factory/alerts.log"
+stale_after: 7d
+escalate_when_unsure: on-security
+run_cap: 5
+fix_loops: 3
+max_workers: 2
 
-run_cap:       5
-fix_loops:     3
-max_workers:   2
-delivery:
-  push_branches: true      # inert here — no CI on this repo
-  pull_requests: true      # PRs are the point of the proving ground
-  merge: pr                # a person clicks merge
-  merge_target: main
-  auto_merge_when: []      # nothing auto-merges
-  max_awaiting_merge: 10
+exclude_labels:
+  - "factory:blocked"
+  - "factory:owner-only"
+  - "factory:epic"
+  - "factory:needs-split"
+
+sizes: [quick, half-day, 1-day, 2-3-days, 1-week]
+split_above: 1-week
 
 models:
-  triage:  opus
+  triage: fable
   architect: sonnet
   builder: sonnet
-  qa:      opus
-  ship:    haiku
+  qa: opus
+  ship: haiku
 complexity: standard
-# next = one tier above whatever each station normally runs, rather than a fixed
-# model. Relative on purpose: with a fixed target, escalation is a three-tier
-# jump for the haiku ship station and no jump at all for the opus QA station —
-# and it goes stale when a tier appears above it, which is what `opus` quietly
-# did here when fable was added.
 escalate_to: next
+escalate_when:
+  - security_paths
+  - exclusive_lane
+  - rework
+  - low_confidence
+
 budget:
   period: weekly
   limit_usd: null
   degrade_at: [40, 15]
-escalate_when: [security_paths, exclusive_lane, rework, low_confidence]
 
-sizes:       [quick, half-day, 1-day, 2-3-days, 1-week]
-split_above: 1-week
+branch: "claude/i{issue}-{slug}"
+delivery:
+  push_branches: true
+  pull_requests: true
+  merge: pr
+  merge_target: main
+  auto_merge_when: []
+  max_awaiting_merge: 10
 
-exclude_labels:
-  - factory:blocked
-  - factory:owner-only
-  - factory:epic
-  - factory:needs-split
+# ui: is OFF until linkbin actually has an interface. P1-UI in TODOS.md is that
+# work, and the factory should build it rather than have it hand-written here —
+# that item exists precisely so QA's visual path gets exercised on a real change.
+# Turn this back on when `GET /` returns a page and scripts/dev-server.sh exists.
+#
+# ui:
+#   start:    ./scripts/dev-server.sh start
+#   url:      http://localhost:4301
+#   stop:     ./scripts/dev-server.sh stop
+#   login_from: .env.qa
 
-# backlog: omitted — issues are the only backlog, so there is no archivist
-# staging: omitted — Station 05 stops at the pull request
+backlog:
+  file: TODOS.md
+  archive: TODOS-DONE.md
+  entry_id: anchor
+  touches_field: "Touches:"
+  lock: ~/.claude/locks/{project}-backlog.lock
