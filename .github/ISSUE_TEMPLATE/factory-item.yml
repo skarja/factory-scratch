@@ -1,0 +1,99 @@
+name: Factory item
+description: A work item an agent can pick up and finish without asking you anything.
+title: "<verb> <the thing> — say what will be true when it is done"
+labels: ["factory:ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is a prompt, not a note to yourself. Everything the builder
+        needs has to be here — it will not read your mind and it cannot ask.
+
+        **Title is the deliverable.** Not "look into dark mode". Instead:
+        "Add a dark-mode toggle to the settings page".
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should be true when this is done
+      description: One or two sentences. The change, not the investigation.
+      placeholder: Staff can switch the interface to dark mode from Settings, and the choice survives a logout.
+    validations:
+      required: true
+
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: |
+        Three to five, each independently checkable. A separate agent will read
+        the diff and mark each one pass or fail without knowing what the builder
+        intended — so write them as things someone can verify, not as intentions.
+
+        Good: "The toggle appears in Settings under Appearance."
+        Bad:  "Dark mode works properly."
+      value: |
+        - [ ]
+        - [ ]
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    id: touches
+    attributes:
+      label: Files this touches
+      description: |
+        Best guess is fine — the scout verifies it. This is what stops two
+        agents editing the same file at once, so an empty box means the item
+        cannot be scheduled safely and will be skipped.
+      placeholder: |
+        src/components/settings/appearance.tsx
+        src/lib/theme.ts
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Explicitly out of scope
+      description: |
+        The builder does exactly what is written and nothing else, so name the
+        tempting adjacent work here. This is where you prevent the while-I'm-here
+        refactor.
+      placeholder: Do not restyle any other page. Do not touch the colour tokens.
+
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      description: |
+        Rough is fine — this is a filter, not a commitment, and agent time does
+        not track human time closely.
+
+        The test that actually matters is the box above: if you could not write
+        3-5 checkable acceptance criteria for this, it is too big regardless of
+        the estimate. Split it into blocks that each build and pass on their own
+        and link them from a parent, which closes when they do.
+      options:
+        - quick — under an hour
+        - half-day
+        - 1-day
+        - 2-3 days
+        - about a week
+        - more than a week — flag it, this needs breaking down
+    validations:
+      required: true
+
+  - type: input
+    id: parent
+    attributes:
+      label: Parent issue
+      description: If this is one block of a larger piece of work, its number. Leave blank otherwise.
+      placeholder: "#124"
+
+  - type: input
+    id: backlog-ref
+    attributes:
+      label: Backlog reference
+      description: Anchor or ID in the backlog file, if this came from one. Leave blank if the issue is the original.

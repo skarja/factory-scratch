@@ -1,0 +1,34 @@
+# linkbin — the factory's proving ground.
+#
+# Deliberately minimal: this repo exists to exercise the stations, so every
+# optional block is off. No backlog file, no staging, no lanes worth locking.
+
+project:     linkbin
+conventions: [CLAUDE.md]
+explore:     grep                       # no graphify graph here
+gate:        ./scripts/factory-gate.sh
+branch:      "claude/i{issue}-{slug}"
+
+lanes:
+  exclusive: {}                         # nothing hot enough yet — measure, don't invent
+  serialize: []
+
+security_paths:
+  - src/validate.js                     # the only thing standing between a code and a payload
+
+run_cap:       4
+fix_loops:     3
+max_workers:   2
+push_branches: true                     # a pushed branch here is inert, and PRs are the point
+
+sizes:       [quick, half-day, 1-day, 2-3-days, 1-week]
+split_above: 1-week
+
+exclude_labels:
+  - factory:blocked
+  - factory:owner-only
+  - factory:epic
+  - factory:needs-split
+
+# backlog: omitted — issues are the only backlog, so there is no archivist
+# staging: omitted — Station 05 stops at the pull request

@@ -1,0 +1,48 @@
+import { createServer } from 'node:http';
+import { LinkStore } from './store.js';
+import { isShortenable } from './validate.js';
+
+const store = new LinkStore();
+
+const json = (res, status, body) => {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+};
+
+export const handler = async (req, res) => {
+  const { pathname } = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
+
+  if (req.method === 'POST' && pathname === '/links') {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    let url;
+    try {
+      ({ url } = JSON.parse(raw));
+    } catch {
+      return json(res, 400, { error: 'body must be JSON' });
+    }
+    if (!isShortenable(url)) return json(res, 400, { error: 'url must be http or https' });
+    return json(res, 201, { code: store.save(url) });
+  }
+
+  if (req.method === 'GET' && pathname.startsWith('/links/')) {
+    const stats = store.stats(pathname.slice('/links/'.length));
+    if (!stats) return json(res, 404, { error: 'no such code' });
+    return json(res, 200, stats);
+  }
+
+  if (req.method === 'GET' && pathname.length > 1) {
+    const url = store.resolve(pathname.slice(1));
+    if (!url) return json(res, 404, { error: 'no such code' });
+    res.writeHead(302, { location: url });
+    return res.end();
+  }
+
+  return json(res, 404, { error: 'not found' });
+};
+
+export const server = createServer(handler);
+
+if (process.argv[1]?.endsWith('server.js')) {
+  server.listen(process.env.PORT ?? 8080);
+}

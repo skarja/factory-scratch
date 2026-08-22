@@ -1,0 +1,10 @@
+{
+  "name": "linkbin",
+  "version": "0.1.0",
+  "description": "A tiny URL shortener. Exists to give the backlog factory something real to build against.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check src/server.js && node --check src/store.js && node --check src/shorten.js && node --check src/validate.js"
+  }
+}
