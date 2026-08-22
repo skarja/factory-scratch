@@ -1,6 +1,12 @@
 .factory/alerts.log
 .factory/last-tick.log
 
+# Per-run API cost, one line per station run. Local operating data: read from
+# disk by factory-model and appended by the tick, never read from git. Nothing
+# in this repo needs it and the repo is public, so it is not the toy's to
+# publish.
+.factory/spend.jsonl
+
 # Per-run station output. The tick clears these at the start of every run so
 # that a missing file means "the station failed", so tracking them meant every
 # tick left the tree dirty — which the builder reads as uncommitted work.
