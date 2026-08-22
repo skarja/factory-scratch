@@ -17,14 +17,22 @@ lanes:
   exclusive: {}                         # nothing hot enough yet — measure, don't invent
   serialize: []
 
+# Not "review this harder" -- that is security_paths below. This is do not
+# touch, at any station, for any reason. The architect checks the declared
+# files against it before writing a spec; QA checks the actual diff before
+# approving. An item that requires one of these is a wrong item.
+forbidden_paths:
+  - .factory/**            # the factory's own budget, caps, and this list
+  - .github/workflows/**   # what CI runs is not the factory's to change
+
 security_paths:
   - src/validate.js                     # the only thing standing between a code and a payload
 
 run_order: [ship, qa, builder, architect, triage]
-budget_minutes: 20
+budget_minutes: 30
 notify: "cat >> .factory/alerts.log"
 
-run_cap:       3
+run_cap:       5
 fix_loops:     3
 max_workers:   2
 delivery:
