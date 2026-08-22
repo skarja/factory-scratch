@@ -26,3 +26,25 @@ test('remove deletes, and reports whether it did', () => {
   assert.equal(s.resolve(code), null);
   assert.equal(s.remove(code), false);
 });
+
+test('throws when the store is full', () => {
+  const s = new LinkStore({ max: 3 });
+  s.save('https://example.com/1');
+  s.save('https://example.com/2');
+  s.save('https://example.com/3');
+  assert.throws(() => s.save('https://example.com/4'), { name: 'RangeError', message: 'store is full' });
+});
+
+test('removing a link frees a slot', () => {
+  const s = new LinkStore({ max: 1 });
+  const code = s.save('https://example.com/1');
+  assert.throws(() => s.save('https://example.com/2'), RangeError);
+  s.remove(code);
+  assert.equal(typeof s.save('https://example.com/2'), 'string');
+});
+
+test('the default with no options is unbounded', () => {
+  const s = new LinkStore();
+  for (let i = 0; i < 100; i++) s.save(`https://example.com/${i}`);
+  assert.equal(s.size, 100);
+});
