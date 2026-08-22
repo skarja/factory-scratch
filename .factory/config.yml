@@ -7,7 +7,7 @@ project:     linkbin
 conventions: [CLAUDE.md]
 lessons_file: docs/factory-lessons.md
 lessons_max: 25
-explore:     grep                       # no graphify graph here
+explore:     delegate                   # no graph here — hand lookups to a cheap explorer
 explore_fallback: allow
 timezone:    Asia/Kolkata
 gate:        ./scripts/factory-gate.sh
@@ -20,11 +20,11 @@ lanes:
 security_paths:
   - src/validate.js                     # the only thing standing between a code and a payload
 
-run_order: [ship, qa, builder, scout, triage]
-budget_minutes: 45
+run_order: [ship, qa, builder, architect, triage]
+budget_minutes: 20
 notify: "cat >> .factory/alerts.log"
 
-run_cap:       4
+run_cap:       3
 fix_loops:     3
 max_workers:   2
 delivery:
@@ -37,7 +37,7 @@ delivery:
 
 models:
   triage:  opus
-  scout:   sonnet
+  architect: sonnet
   builder: sonnet
   qa:      opus
   ship:    haiku
