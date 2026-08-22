@@ -48,3 +48,20 @@ test('public hosts still pass', () => {
   assert.equal(isShortenable('https://example.com:8443/a?b=c'), true);
   assert.equal(isShortenable('http://8.8.8.8/'), true);
 });
+
+// Regression: the IPv6 unique-local and link-local prefix rules were applied to
+// every non-dotted-quad host, so ordinary domains starting fc/fd/fe8-b were
+// rejected as private. Same class of bug the 172.16-31 assertions guard against.
+test('public domains that look like IPv6 private prefixes still pass', () => {
+  assert.equal(isShortenable('https://fda.gov'), true);
+  assert.equal(isShortenable('https://fdic.gov'), true);
+  assert.equal(isShortenable('https://fcbarcelona.com'), true);
+  assert.equal(isShortenable('https://feathers.com'), true);
+  assert.equal(isShortenable('https://fc-bayern.com'), true);
+});
+
+test('rejects the deprecated IPv4-compatible IPv6 form', () => {
+  // URL normalises [::127.0.0.1] to [::7f00:1] — not the ::ffff: mapped form.
+  assert.equal(isShortenable('http://[::127.0.0.1]/'), false);
+  assert.equal(isShortenable('http://[::10.0.0.1]/'), false);
+});
