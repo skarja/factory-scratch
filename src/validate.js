@@ -63,3 +63,13 @@ export function isShortenable(input) {
   if (!ALLOWED_PROTOCOLS.has(url.protocol)) return false;
   return !isPrivateHost(url.hostname);
 }
+
+/**
+ * Normalises a URL to a canonical form: fragment stripped, host lowercased,
+ * default port removed. Query strings and their order are untouched.
+ */
+export function normalize(input) {
+  const url = new URL(input);
+  url.hash = '';
+  return url.href;
+}

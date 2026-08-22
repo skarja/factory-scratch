@@ -1,4 +1,5 @@
 import { makeCode } from './shorten.js';
+import { normalize } from './validate.js';
 
 /**
  * In-memory link store.
@@ -17,6 +18,7 @@ export class LinkStore {
 
   save(url) {
     if (this.#links.size >= this.#max) throw new RangeError('store is full');
+    url = normalize(url);
     let code = makeCode();
     while (this.#links.has(code)) code = makeCode();
     this.#links.set(code, { url, createdAt: new Date().toISOString(), hits: 0 });

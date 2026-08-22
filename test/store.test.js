@@ -5,7 +5,7 @@ import { LinkStore } from '../src/store.js';
 test('saves and resolves', () => {
   const s = new LinkStore();
   const code = s.save('https://example.com');
-  assert.equal(s.resolve(code), 'https://example.com');
+  assert.equal(s.resolve(code), 'https://example.com/');
 });
 
 test('unknown code resolves to null', () => {
@@ -47,4 +47,10 @@ test('the default with no options is unbounded', () => {
   const s = new LinkStore();
   for (let i = 0; i < 100; i++) s.save(`https://example.com/${i}`);
   assert.equal(s.size, 100);
+});
+
+test('save stores the normalised form, not the raw input', () => {
+  const s = new LinkStore();
+  const code = s.save('https://Example.COM:443/a#frag');
+  assert.equal(s.resolve(code), 'https://example.com/a');
 });
