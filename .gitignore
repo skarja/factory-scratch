@@ -1,2 +1,7 @@
 .factory/alerts.log
 .factory/last-tick.log
+
+# Per-run station output. The tick clears these at the start of every run so
+# that a missing file means "the station failed", so tracking them meant every
+# tick left the tree dirty — which the builder reads as uncommitted work.
+.factory/results/
