@@ -16,10 +16,23 @@ lanes:
 security_paths:
   - src/validate.js                     # the only thing standing between a code and a payload
 
+run_order: [ship, qa, builder, scout, triage]
+budget_minutes: 45
+notify: "cat >> .factory/alerts.log"
+
 run_cap:       4
 fix_loops:     3
 max_workers:   2
 push_branches: true                     # a pushed branch here is inert, and PRs are the point
+
+models:
+  triage:  haiku
+  scout:   sonnet
+  builder: sonnet
+  qa:      opus
+  ship:    haiku
+escalate_to: opus
+escalate_when: [security_paths, exclusive_lane, rework, low_confidence]
 
 sizes:       [quick, half-day, 1-day, 2-3-days, 1-week]
 split_above: 1-week
