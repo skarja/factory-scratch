@@ -6,6 +6,8 @@
 project:     linkbin
 conventions: [CLAUDE.md]
 explore:     grep                       # no graphify graph here
+explore_fallback: allow
+timezone:    Asia/Kolkata
 gate:        ./scripts/factory-gate.sh
 branch:      "claude/i{issue}-{slug}"
 
@@ -23,15 +25,26 @@ notify: "cat >> .factory/alerts.log"
 run_cap:       4
 fix_loops:     3
 max_workers:   2
-push_branches: true                     # a pushed branch here is inert, and PRs are the point
+delivery:
+  push_branches: true      # inert here — no CI on this repo
+  pull_requests: true      # PRs are the point of the proving ground
+  merge: pr                # a person clicks merge
+  merge_target: main
+  auto_merge_when: []      # nothing auto-merges
+  max_awaiting_merge: 10
 
 models:
-  triage:  haiku
+  triage:  opus
   scout:   sonnet
   builder: sonnet
   qa:      opus
   ship:    haiku
+complexity: standard
 escalate_to: opus
+budget:
+  period: weekly
+  limit_usd: null
+  degrade_at: [40, 15]
 escalate_when: [security_paths, exclusive_lane, rework, low_confidence]
 
 sizes:       [quick, half-day, 1-day, 2-3-days, 1-week]
