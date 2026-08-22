@@ -19,3 +19,49 @@ test('rejects junk', () => {
   assert.equal(isShortenable(null), false);
   assert.equal(isShortenable('https://e.com/' + 'x'.repeat(3000)), false);
 });
+
+test('rejects loopback hosts', () => {
+  assert.equal(isShortenable('http://127.0.0.1/x'), false);
+  assert.equal(isShortenable('http://localhost/x'), false);
+  assert.equal(isShortenable('http://0.0.0.0/'), false);
+  assert.equal(isShortenable('http://2130706433/'), false); // decimal 127.0.0.1
+});
+
+test('rejects RFC1918 ranges, and only those', () => {
+  assert.equal(isShortenable('http://10.0.0.1/'), false);
+  assert.equal(isShortenable('http://172.16.0.1/'), false);
+  assert.equal(isShortenable('http://172.31.255.1/'), false);
+  assert.equal(isShortenable('http://192.168.1.1/'), false);
+  // the 172 block is 16-31 only — a /^172\./ match would wrongly reject these
+  assert.equal(isShortenable('http://172.15.0.1/'), true);
+  assert.equal(isShortenable('http://172.32.0.1/'), true);
+});
+
+test('rejects link-local and unique-local', () => {
+  assert.equal(isShortenable('http://169.254.1.1/'), false);
+  assert.equal(isShortenable('http://[::1]/'), false);
+  assert.equal(isShortenable('http://[fc00::1]/'), false);
+  assert.equal(isShortenable('http://[::ffff:127.0.0.1]/'), false);
+});
+
+test('public hosts still pass', () => {
+  assert.equal(isShortenable('https://example.com:8443/a?b=c'), true);
+  assert.equal(isShortenable('http://8.8.8.8/'), true);
+});
+
+// Regression: the IPv6 unique-local and link-local prefix rules were applied to
+// every non-dotted-quad host, so ordinary domains starting fc/fd/fe8-b were
+// rejected as private. Same class of bug the 172.16-31 assertions guard against.
+test('public domains that look like IPv6 private prefixes still pass', () => {
+  assert.equal(isShortenable('https://fda.gov'), true);
+  assert.equal(isShortenable('https://fdic.gov'), true);
+  assert.equal(isShortenable('https://fcbarcelona.com'), true);
+  assert.equal(isShortenable('https://feathers.com'), true);
+  assert.equal(isShortenable('https://fc-bayern.com'), true);
+});
+
+test('rejects the deprecated IPv4-compatible IPv6 form', () => {
+  // URL normalises [::127.0.0.1] to [::7f00:1] — not the ::ffff: mapped form.
+  assert.equal(isShortenable('http://[::127.0.0.1]/'), false);
+  assert.equal(isShortenable('http://[::10.0.0.1]/'), false);
+});
