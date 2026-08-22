@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { handler } from '../src/server.js';
 
 /** Drive the handler directly — no listening socket needed. */
-async function call(method, path, body) {
+async function call(method, path, body, ip = '127.0.0.1') {
   const req = Object.assign(
     (async function* () { if (body !== undefined) yield JSON.stringify(body); })(),
-    { method, url: path, headers: { host: 'localhost' } },
+    { method, url: path, headers: { host: 'localhost' }, socket: { remoteAddress: ip } },
   );
   let status, payload = '', headers = {};
   const res = {
@@ -42,4 +42,27 @@ test('a deleted code no longer redirects', async () => {
 test('DELETE with an empty code 404s rather than throwing', async () => {
   const res = await call('DELETE', '/links/');
   assert.equal(res.status, 404);
+});
+
+test('the 11th POST within the window is rate limited', async () => {
+  for (let i = 0; i < 10; i++) {
+    const res = await call('POST', '/links', { url: 'https://example.com' }, '10.0.0.1');
+    assert.equal(res.status, 201);
+  }
+  const res = await call('POST', '/links', { url: 'https://example.com' }, '10.0.0.1');
+  assert.equal(res.status, 429);
+  assert.ok(res.headers['retry-after']);
+  assert.deepEqual(JSON.parse(res.body), { error: 'too many requests' });
+});
+
+test('after the window passes the same client can create links again', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  for (let i = 0; i < 10; i++) {
+    await call('POST', '/links', { url: 'https://example.com' }, '10.0.0.2');
+  }
+  const limited = await call('POST', '/links', { url: 'https://example.com' }, '10.0.0.2');
+  assert.equal(limited.status, 429);
+  t.mock.timers.tick(60_000);
+  const after = await call('POST', '/links', { url: 'https://example.com' }, '10.0.0.2');
+  assert.equal(after.status, 201);
 });

@@ -4,15 +4,38 @@ import { isShortenable } from './validate.js';
 
 const store = new LinkStore();
 
-const json = (res, status, body) => {
-  res.writeHead(status, { 'content-type': 'application/json' });
+const json = (res, status, body, headers = {}) => {
+  res.writeHead(status, { 'content-type': 'application/json', ...headers });
   res.end(JSON.stringify(body));
+};
+
+// Fixed window per remote address. In-memory only — no shared/distributed
+// limiter, per the issue's explicit scope.
+const RATE_LIMIT = 10;
+const RATE_WINDOW_MS = 60_000;
+const rateLimits = new Map();
+
+const checkRateLimit = (ip) => {
+  const now = Date.now();
+  let entry = rateLimits.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    entry = { count: 0, resetAt: now + RATE_WINDOW_MS };
+    rateLimits.set(ip, entry);
+  }
+  entry.count++;
+  return entry.count > RATE_LIMIT
+    ? { limited: true, retryAfter: Math.ceil((entry.resetAt - now) / 1000) }
+    : { limited: false };
 };
 
 export const handler = async (req, res) => {
   const { pathname } = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
 
   if (req.method === 'POST' && pathname === '/links') {
+    const { limited, retryAfter } = checkRateLimit(req.socket.remoteAddress);
+    if (limited) {
+      return json(res, 429, { error: 'too many requests' }, { 'retry-after': String(retryAfter) });
+    }
     let raw = '';
     for await (const chunk of req) raw += chunk;
     let url;
