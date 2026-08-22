@@ -108,3 +108,7 @@ test('isValidCode rejects a non-string', () => {
 test('isValidCode rejects a code that collides with the /stats route', () => {
   assert.equal(isValidCode('stats'), false);
 });
+
+test('isValidCode rejects a code that collides with the /healthz route', () => {
+  assert.equal(isValidCode('healthz'), false);
+});

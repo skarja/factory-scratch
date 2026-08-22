@@ -76,6 +76,10 @@ export const handler = async (req, res) => {
     return json(res, 200, { total: store.size });
   }
 
+  if (req.method === 'GET' && pathname === '/healthz') {
+    return json(res, 200, { ok: true });
+  }
+
   if (req.method === 'GET' && pathname.length > 1) {
     const url = store.resolve(pathname.slice(1));
     if (!url) return json(res, 404, { error: "that link doesn't exist" });

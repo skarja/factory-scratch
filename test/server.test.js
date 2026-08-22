@@ -117,3 +117,17 @@ test('after the window passes the same client can create links again', async (t)
   const after = await call('POST', '/links', { url: 'https://example.com' }, '10.0.0.2');
   assert.equal(after.status, 201);
 });
+
+test('GET /healthz returns 200 with { ok: true }', async () => {
+  const res = await call('GET', '/healthz');
+  assert.equal(res.status, 200);
+  assert.deepEqual(JSON.parse(res.body), { ok: true });
+});
+
+test('GET /healthz is not treated as a lookup code', async () => {
+  const before = await call('GET', '/stats');
+  const res = await call('GET', '/healthz');
+  const after = await call('GET', '/stats');
+  assert.notEqual(res.status, 302);
+  assert.deepEqual(JSON.parse(before.body), JSON.parse(after.body));
+});

@@ -76,7 +76,7 @@ export function normalize(input) {
 
 // Route names a caller-supplied code must not collide with, or the link
 // becomes permanently unreachable behind that route's own handler.
-const RESERVED_CODES = new Set(['stats']);
+const RESERVED_CODES = new Set(['stats', 'healthz']);
 
 /**
  * Is this a code a caller may pick for their own link? Url-path-safe
