@@ -32,3 +32,5 @@ export class LinkStore {
     return this.#links.size;
   }
 }
+
+// Capacity is unbounded; a future issue may add a ceiling here.
