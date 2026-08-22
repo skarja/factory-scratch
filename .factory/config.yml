@@ -5,6 +5,8 @@
 
 project:     linkbin
 conventions: [CLAUDE.md]
+lessons_file: docs/factory-lessons.md
+lessons_max: 25
 explore:     grep                       # no graphify graph here
 explore_fallback: allow
 timezone:    Asia/Kolkata
