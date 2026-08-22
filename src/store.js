@@ -9,8 +9,14 @@ import { makeCode } from './shorten.js';
  */
 export class LinkStore {
   #links = new Map();      // code -> { url, createdAt, hits }
+  #max;
+
+  constructor({ max } = {}) {
+    this.#max = max ?? Infinity;
+  }
 
   save(url) {
+    if (this.#links.size >= this.#max) throw new RangeError('store is full');
     let code = makeCode();
     while (this.#links.has(code)) code = makeCode();
     this.#links.set(code, { url, createdAt: new Date().toISOString(), hits: 0 });
@@ -37,5 +43,3 @@ export class LinkStore {
     return this.#links.size;
   }
 }
-
-// Capacity is unbounded; a future issue may add a ceiling here.
