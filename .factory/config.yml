@@ -56,7 +56,12 @@ models:
   qa:      opus
   ship:    haiku
 complexity: standard
-escalate_to: opus
+# next = one tier above whatever each station normally runs, rather than a fixed
+# model. Relative on purpose: with a fixed target, escalation is a three-tier
+# jump for the haiku ship station and no jump at all for the opus QA station —
+# and it goes stale when a tier appears above it, which is what `opus` quietly
+# did here when fable was added.
+escalate_to: next
 budget:
   period: weekly
   limit_usd: null
