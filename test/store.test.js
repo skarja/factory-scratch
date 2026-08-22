@@ -54,3 +54,46 @@ test('save stores the normalised form, not the raw input', () => {
   const code = s.save('https://Example.COM:443/a#frag');
   assert.equal(s.resolve(code), 'https://example.com/a');
 });
+
+test('resolve returns null once the ttl has passed', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const s = new LinkStore();
+  const code = s.save('https://example.com', { ttlMs: 1000 });
+  t.mock.timers.tick(999);
+  assert.equal(s.resolve(code), 'https://example.com/');
+  t.mock.timers.tick(1);
+  assert.equal(s.resolve(code), null);
+});
+
+test('resolving an expired link does not count as a hit', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const s = new LinkStore();
+  const code = s.save('https://example.com', { ttlMs: 1000 });
+  t.mock.timers.tick(1000);
+  s.resolve(code);
+  assert.equal(s.stats(code).hits, 0);
+});
+
+test('stats reports an expired link as expired rather than omitting it', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const s = new LinkStore();
+  const code = s.save('https://example.com', { ttlMs: 1000 });
+  t.mock.timers.tick(1000);
+  assert.equal(s.stats(code).expired, true);
+});
+
+test('a link saved with no ttl never expires', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const s = new LinkStore();
+  const code = s.save('https://example.com');
+  t.mock.timers.tick(365 * 24 * 60 * 60 * 1000);
+  assert.equal(s.resolve(code), 'https://example.com/');
+  assert.equal(s.stats(code).expired, false);
+});
+
+test('ttlMs: 0 expires immediately', (t) => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  const s = new LinkStore();
+  const code = s.save('https://example.com', { ttlMs: 0 });
+  assert.equal(s.resolve(code), null);
+});

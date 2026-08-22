@@ -9,25 +9,26 @@ import { normalize } from './validate.js';
  * reason about.
  */
 export class LinkStore {
-  #links = new Map();      // code -> { url, createdAt, hits }
+  #links = new Map();      // code -> { url, createdAt, hits, expiresAt }
   #max;
 
   constructor({ max } = {}) {
     this.#max = max ?? Infinity;
   }
 
-  save(url) {
+  save(url, { ttlMs } = {}) {
     if (this.#links.size >= this.#max) throw new RangeError('store is full');
     url = normalize(url);
     let code = makeCode();
     while (this.#links.has(code)) code = makeCode();
-    this.#links.set(code, { url, createdAt: new Date().toISOString(), hits: 0 });
+    const expiresAt = ttlMs !== undefined ? Date.now() + ttlMs : null;
+    this.#links.set(code, { url, createdAt: new Date().toISOString(), hits: 0, expiresAt });
     return code;
   }
 
   resolve(code) {
     const link = this.#links.get(code);
-    if (!link) return null;
+    if (!link || this.#expired(link)) return null;
     link.hits += 1;
     return link.url;
   }
@@ -38,7 +39,12 @@ export class LinkStore {
   }
 
   stats(code) {
-    return this.#links.get(code) ?? null;
+    const link = this.#links.get(code);
+    return link ? { ...link, expired: this.#expired(link) } : null;
+  }
+
+  #expired(link) {
+    return link.expiresAt !== null && Date.now() >= link.expiresAt;
   }
 
   get size() {
