@@ -78,7 +78,7 @@ export const handler = async (req, res) => {
 
   if (req.method === 'GET' && pathname.length > 1) {
     const url = store.resolve(pathname.slice(1));
-    if (!url) return json(res, 404, { error: 'no such code' });
+    if (!url) return json(res, 404, { error: "that link doesn't exist" });
     res.writeHead(302, { location: url });
     return res.end();
   }

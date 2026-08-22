@@ -44,6 +44,12 @@ test('DELETE with an empty code 404s rather than throwing', async () => {
   assert.equal(res.status, 404);
 });
 
+test('GET on an unknown code returns a friendlier error', async () => {
+  const res = await call('GET', '/nosuchcode');
+  assert.equal(res.status, 404);
+  assert.deepEqual(JSON.parse(res.body), { error: "that link doesn't exist" });
+});
+
 test('GET /stats returns total matching store size and reflects deletions', async () => {
   const baseline = JSON.parse((await call('GET', '/stats')).body).total;
   const { body: b1 } = await call('POST', '/links', { url: 'https://example.com' });
