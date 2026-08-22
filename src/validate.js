@@ -8,12 +8,16 @@ const ALLOWED_PROTOCOLS = new Set(['http:', 'https:']);
  * scope here.
  */
 function isPrivateHost(hostname) {
-  // URL keeps the brackets on IPv6 literals and any trailing dot on a name.
+  // URL keeps the brackets on IPv6 literals, and only on those. That bracket is
+  // the ONLY reliable signal of which address family this is, so read it before
+  // stripping: applying the IPv6 prefix rules below to a DNS name rejects every
+  // domain beginning fc, fd or fe8-b — fda.gov, fdic.gov, feathers.com.
+  const isV6 = hostname.startsWith('[');
   const host = hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
 
-  if (host === 'localhost') return true;
+  if (!isV6 && host === 'localhost') return true;
 
-  const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  const v4 = !isV6 && host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (v4) {
     const [a, b] = v4.slice(1).map(Number);
     if (a === 0 || a === 127) return true;                 // this host, loopback
@@ -24,15 +28,18 @@ function isPrivateHost(hostname) {
     return false;
   }
 
+  if (!isV6) return false;                                 // a DNS name; nothing below applies
+
   if (host === '::' || host === '::1') return true;
   if (/^f[cd]/.test(host)) return true;                    // fc00::/7 unique-local
   if (/^fe[89ab]/.test(host)) return true;                 // fe80::/10 link-local
 
-  // IPv4-mapped: ::ffff:7f00:1 is 127.0.0.1 wearing a different hat. URL
-  // normalises the dotted form to hex, so unpack it rather than string-match.
-  const mapped = host.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
-  if (mapped) {
-    const [hi, lo] = mapped.slice(1).map(x => parseInt(x, 16));
+  // Both embedded-IPv4 forms carry the address in hex once URL has normalised
+  // them: ::ffff:7f00:1 (mapped) and ::7f00:1 (compatible, deprecated). Unpack
+  // and re-check as IPv4 rather than matching the dotted text, which is gone.
+  const embedded = host.match(/^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (embedded) {
+    const [hi, lo] = embedded.slice(1).map(x => parseInt(x, 16));
     return isPrivateHost([hi >> 8, hi & 255, lo >> 8, lo & 255].join('.'));
   }
 
