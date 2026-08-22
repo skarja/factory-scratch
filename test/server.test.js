@@ -44,6 +44,21 @@ test('DELETE with an empty code 404s rather than throwing', async () => {
   assert.equal(res.status, 404);
 });
 
+test('GET /stats returns total matching store size and reflects deletions', async () => {
+  const baseline = JSON.parse((await call('GET', '/stats')).body).total;
+  const { body: b1 } = await call('POST', '/links', { url: 'https://example.com' });
+  const { code: code1 } = JSON.parse(b1);
+  await call('POST', '/links', { url: 'https://example.com' });
+
+  const afterTwo = await call('GET', '/stats');
+  assert.equal(afterTwo.status, 200);
+  assert.equal(JSON.parse(afterTwo.body).total, baseline + 2);
+
+  await call('DELETE', `/links/${code1}`);
+  const afterDelete = await call('GET', '/stats');
+  assert.equal(JSON.parse(afterDelete.body).total, baseline + 1);
+});
+
 test('the 11th POST within the window is rate limited', async () => {
   for (let i = 0; i < 10; i++) {
     const res = await call('POST', '/links', { url: 'https://example.com' }, '10.0.0.1');
