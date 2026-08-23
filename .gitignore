@@ -37,3 +37,8 @@ factory.html
 # A knowledge graph of this repo, rebuilt by `graphify update .`. Stale the
 # moment anything is committed, and megabytes of it.
 graphify-out/
+
+# Written by the backlog factory on every run. Untracked they leave a dirty
+# tree after each tick, which the builder reads as uncommitted work; tracked
+# they publish how often you run it, on what, and what it cost.
+.factory/.model-err
