@@ -131,3 +131,11 @@ test('GET /healthz is not treated as a lookup code', async () => {
   assert.notEqual(res.status, 302);
   assert.deepEqual(JSON.parse(before.body), JSON.parse(after.body));
 });
+
+test('GET / returns an HTML page with a URL field and submit control', async () => {
+  const res = await call('GET', '/');
+  assert.equal(res.status, 200);
+  assert.ok(res.headers['content-type'].startsWith('text/html'));
+  assert.match(res.body, /<input[^>]*type=["']url["']/);
+  assert.match(res.body, /<button[^>]*type=["']submit["']/i);
+});

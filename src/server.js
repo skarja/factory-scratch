@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { LinkStore } from './store.js';
 import { isShortenable, isValidCode } from './validate.js';
+import { page } from './ui.js';
 
 const store = new LinkStore();
 
@@ -78,6 +79,13 @@ export const handler = async (req, res) => {
 
   if (req.method === 'GET' && pathname === '/healthz') {
     return json(res, 200, { ok: true });
+  }
+
+  if (req.method === 'GET' && pathname === '/') {
+    // Third exception to the JSON rule, alongside the redirect and the 204:
+    // this route serves the HTML page the API is consumed from.
+    res.writeHead(200, { 'content-type': 'text/html' });
+    return res.end(page);
   }
 
   if (req.method === 'GET' && pathname.length > 1) {
