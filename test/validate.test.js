@@ -112,3 +112,15 @@ test('isValidCode rejects a code that collides with the /stats route', () => {
 test('isValidCode rejects a code that collides with the /healthz route', () => {
   assert.equal(isValidCode('healthz'), false);
 });
+
+test('isValidCode rejects a reserved code in any case', () => {
+  assert.equal(isValidCode('STATS'), false);
+  assert.equal(isValidCode('Stats'), false);
+  assert.equal(isValidCode('Healthz'), false);
+});
+
+test('isValidCode accepts a code that merely starts with a reserved name', () => {
+  assert.equal(isValidCode('statsx'), true);
+  assert.equal(isValidCode('healthz2'), true);
+  assert.equal(isValidCode('mylink'), true);
+});
