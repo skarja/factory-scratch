@@ -14,6 +14,7 @@ const json = (res, status, body, headers = {}) => {
 // limiter, per the issue's explicit scope.
 const RATE_LIMIT = 10;
 const RATE_WINDOW_MS = 60_000;
+const PAGE_SIZE = 50;
 const rateLimits = new Map();
 
 const checkRateLimit = (ip) => {
@@ -30,7 +31,7 @@ const checkRateLimit = (ip) => {
 };
 
 export const handler = async (req, res) => {
-  const { pathname } = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
+  const { pathname, searchParams } = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
 
   if (req.method === 'POST' && pathname === '/links') {
     const { limited, retryAfter } = checkRateLimit(req.socket.remoteAddress);
@@ -71,6 +72,15 @@ export const handler = async (req, res) => {
     const stats = store.stats(pathname.slice('/links/'.length));
     if (!stats) return json(res, 404, { error: 'no such code' });
     return json(res, 200, stats);
+  }
+
+  if (req.method === 'GET' && pathname === '/links') {
+    let page = Number.parseInt(searchParams.get('page'), 10);
+    if (!Number.isInteger(page) || page < 1) page = 1;
+    const results = store.list()
+      .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+      .map(({ code, url, createdAt, hits }) => ({ code, url, createdAt, hits }));
+    return json(res, 200, results);
   }
 
   if (req.method === 'GET' && pathname === '/stats') {
