@@ -26,3 +26,7 @@ factory.html
 .factory/cron.out.log
 .factory/cron.err.log
 >>>>>>> Stashed changes
+
+# Written after each triage run so the next tick can tell "the backlog changed"
+# from "the backlog exists".
+.factory/triage-stamp

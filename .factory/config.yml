@@ -65,9 +65,9 @@ escalate_when:
   - low_confidence
 
 budget:
-  period: weekly
-  limit_usd: null
-  degrade_at: [40, 15]
+  period: daily           # daily | weekly | monthly | none
+  limit_usd: 20           # a rolling 24 hours, not a calendar day
+  degrade_at: [40, 15]    # percent left: drop a tier, then cheapest-only
 
 branch: "claude/i{issue}-{slug}"
 delivery:
