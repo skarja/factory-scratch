@@ -151,3 +151,21 @@ test('normalisation folds case and nothing else', () => {
   assert.equal(s.resolve('ab_c12'), 'https://example.com/underscore');
   assert.equal(s.resolve('abc12'), null);
 });
+
+test('list returns saved links newest first', () => {
+  const s = new LinkStore();
+  const a = s.save('https://example.com/a');
+  const b = s.save('https://example.com/b');
+  const c = s.save('https://example.com/c');
+  assert.deepEqual(s.list().map((l) => l.code), [c, b, a]);
+});
+
+test('list is empty for an empty store', () => {
+  assert.deepEqual(new LinkStore().list(), []);
+});
+
+test('list reflects the caller\'s original casing, not the folded storage key', () => {
+  const s = new LinkStore();
+  s.save('https://example.com/', { code: 'XyZ789' });
+  assert.equal(s.list()[0].code, 'XyZ789');
+});

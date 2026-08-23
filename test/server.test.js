@@ -150,6 +150,31 @@ test('a code redirects from any casing', async () => {
   }
 });
 
+test('GET /links returns entries newest first', async () => {
+  const a = JSON.parse((await call('POST', '/links', { url: 'https://example.com/a' })).body).code;
+  const b = JSON.parse((await call('POST', '/links', { url: 'https://example.com/b' })).body).code;
+  const c = JSON.parse((await call('POST', '/links', { url: 'https://example.com/c' })).body).code;
+  const res = await call('GET', '/links');
+  assert.equal(res.status, 200);
+  const body = JSON.parse(res.body);
+  assert.deepEqual(body.slice(0, 3).map((l) => l.code), [c, b, a]);
+  assert.deepEqual(Object.keys(body[0]).sort(), ['code', 'createdAt', 'hits', 'url']);
+});
+
+test('GET /links beyond the last page returns [] with 200, not 404', async () => {
+  const res = await call('GET', '/links?page=999999');
+  assert.equal(res.status, 200);
+  assert.deepEqual(JSON.parse(res.body), []);
+});
+
+test('GET /links paginates at 50, with ?page= for the rest', async () => {
+  for (let i = 0; i < 51; i++) await call('POST', '/links', { url: `https://example.com/${i}` });
+  const page1 = JSON.parse((await call('GET', '/links')).body);
+  const page2 = JSON.parse((await call('GET', '/links?page=2')).body);
+  assert.equal(page1.length, 50);
+  assert.equal(page2.length, 1);
+});
+
 test('the casing a caller chose survives creation and stats', async () => {
   const created = await call('POST', '/links', { url: 'https://example.com/canonical', code: 'XyZ789' }, '10.0.0.3');
   assert.equal(created.status, 201);
