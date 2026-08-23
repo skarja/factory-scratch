@@ -31,3 +31,29 @@ unproven — see the factory's own backlog.
 ---
 
 **Shipped:** 2026-08-23 — merged as `2432e2e`
+
+---
+
+## [DONE 2026-08-23] [P2-API] Codes are case-sensitive and people retype them
+<a id="p2-api-case-insensitive-codes"></a>
+
+**What:** `GET /AbC123` should resolve the same link as `GET /abc123`.
+
+**Why:** Short codes get read aloud, written down and retyped. Case-sensitivity
+turns a correct transcription into a 404, and the failure is indistinguishable
+from a dead link.
+
+**Acceptance criteria:**
+
+1. A code created as `abc123` resolves from `/ABC123` and `/AbC123`.
+2. Two codes differing only in case cannot both exist.
+3. The code returned at creation stays the canonical casing in `/stats`.
+
+**Touches:** `src/store.js`, `src/shorten.js`
+
+**Stage:** Ready
+**Effort estimate:** Quick
+
+---
+
+**Shipped:** 2026-08-23 — merged as `d1c3c7f7f71ec434ba66c614c50226efcafd9b9f`
