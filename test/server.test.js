@@ -139,3 +139,29 @@ test('GET / returns an HTML page with a URL field and submit control', async () 
   assert.match(res.body, /<input[^>]*type=["']url["']/);
   assert.match(res.body, /<button[^>]*type=["']submit["']/i);
 });
+
+test('a code redirects from any casing', async () => {
+  const created = await call('POST', '/links', { url: 'https://example.com/any-casing', code: 'abc123' }, '10.0.0.3');
+  assert.equal(created.status, 201);
+  for (const casing of ['/abc123', '/ABC123', '/AbC123']) {
+    const res = await call('GET', casing);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.location, 'https://example.com/any-casing');
+  }
+});
+
+test('the casing a caller chose survives creation and stats', async () => {
+  const created = await call('POST', '/links', { url: 'https://example.com/canonical', code: 'XyZ789' }, '10.0.0.3');
+  assert.equal(created.status, 201);
+  assert.deepEqual(JSON.parse(created.body), { code: 'XyZ789' });
+
+  const clash = await call('POST', '/links', { url: 'https://example.com/other', code: 'xyz789' }, '10.0.0.3');
+  assert.equal(clash.status, 409);
+  assert.deepEqual(JSON.parse(clash.body), { error: 'code already in use' });
+
+  for (const path of ['/links/XyZ789', '/links/xyz789']) {
+    const res = await call('GET', path);
+    assert.equal(res.status, 200);
+    assert.equal(JSON.parse(res.body).code, 'XyZ789');
+  }
+});

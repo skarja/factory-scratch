@@ -119,3 +119,35 @@ test('ttlMs: 0 expires immediately', (t) => {
   const code = s.save('https://example.com', { ttlMs: 0 });
   assert.equal(s.resolve(code), null);
 });
+
+test('resolves a code regardless of the casing asked for', () => {
+  const s = new LinkStore();
+  s.save('https://example.com/', { code: 'AbC123' });
+  assert.equal(s.resolve('abc123'), 'https://example.com/');
+  assert.equal(s.resolve('ABC123'), 'https://example.com/');
+  assert.equal(s.resolve('AbC123'), 'https://example.com/');
+});
+
+test('a code differing only in case is already in use', () => {
+  const s = new LinkStore();
+  s.save('https://example.com/1', { code: 'abc123' });
+  assert.throws(
+    () => s.save('https://example.com/2', { code: 'ABC123' }),
+    { name: 'RangeError', message: 'code already in use' },
+  );
+});
+
+test('the casing the caller chose is the one kept', () => {
+  const s = new LinkStore();
+  assert.equal(s.save('https://example.com/', { code: 'AbC123' }), 'AbC123');
+  assert.equal(s.stats('abc123').code, 'AbC123');
+});
+
+test('normalisation folds case and nothing else', () => {
+  const s = new LinkStore();
+  s.save('https://example.com/dash', { code: 'ab-c12' });
+  s.save('https://example.com/underscore', { code: 'ab_c12' });
+  assert.equal(s.resolve('ab-c12'), 'https://example.com/dash');
+  assert.equal(s.resolve('ab_c12'), 'https://example.com/underscore');
+  assert.equal(s.resolve('abc12'), null);
+});
