@@ -85,5 +85,8 @@ const RESERVED_CODES = new Set(['stats', 'healthz']);
 export function isValidCode(code) {
   if (typeof code !== 'string' || code.length === 0) return false;
   if (!/^[a-zA-Z0-9_-]{1,64}$/.test(code)) return false;
-  return !RESERVED_CODES.has(code);
+  // Folded here, after the charset check above has already guaranteed ASCII —
+  // toLowerCase, never toLocaleLowerCase, for the same Turkish-locale reason
+  // documented on LinkStore.#key.
+  return !RESERVED_CODES.has(code.toLowerCase());
 }
