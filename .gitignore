@@ -42,3 +42,8 @@ graphify-out/
 # tree after each tick, which the builder reads as uncommitted work; tracked
 # they publish how often you run it, on what, and what it cost.
 .factory/.model-err
+
+# Written by the backlog factory on every run. Untracked they leave a dirty
+# tree after each tick, which the builder reads as uncommitted work; tracked
+# they publish how often you run it, on what, and what it cost.
+.factory/ticks.log
