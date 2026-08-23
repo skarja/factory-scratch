@@ -47,6 +47,12 @@ export class LinkStore {
     return link ? { ...link, expired: this.#expired(link) } : null;
   }
 
+  // Records already carry their own (unfolded) code, so return them as-is
+  // rather than pairing with the folded Map key.
+  list() {
+    return [...this.#links.values()].reverse();
+  }
+
   // A short link is read aloud and printed on paper, and neither carries case,
   // so the key is folded and the caller's own casing kept on the record.
   // toLowerCase, never toLocaleLowerCase: the latter maps 'I' to 'ı' under a
