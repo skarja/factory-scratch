@@ -106,6 +106,12 @@ test('a code colliding with the /stats route is rejected', async () => {
   assert.deepEqual(JSON.parse(res.body), { error: 'code must be url-safe' });
 });
 
+test('POST rejects a reserved code in a different case', async () => {
+  const res = await call('POST', '/links', { url: 'https://example.com', code: 'STATS' });
+  assert.equal(res.status, 400);
+  assert.deepEqual(JSON.parse(res.body), { error: 'code must be url-safe' });
+});
+
 test('after the window passes the same client can create links again', async (t) => {
   t.mock.timers.enable({ apis: ['Date'] });
   for (let i = 0; i < 10; i++) {
