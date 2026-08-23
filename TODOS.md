@@ -18,37 +18,16 @@ by the dispatcher, which looks exactly like an entry that finished.
 
 ### Open
 
-- [[P2-API] Codes are case-sensitive and people retype them](#p2-api-case-insensitive-codes) — `AbC123` and `abc123` should resolve to the same link
 - [[P3-OPS] No way to see what the store holds](#p3-ops-store-listing) — debugging means reading process memory
 
 ### Shipped
+
+- ~~[[P2-API] Codes are case-sensitive and people retype them](#p2-api-case-insensitive-codes) — `AbC123` and `abc123` should resolve to the same link~~ — **archived 2026-08-23**
 
 - ~~[[P1-UI] linkbin has no interface](#p1-ui-no-interface) — every acceptance criterion here is a JSON body, so QA's visual path can never run~~ — **archived 2026-08-23**
 
 _Empty. `factory-archive` moves entries to `TODOS-DONE.md` with a
 `[DONE <date>]` prefix and strikes their summary line here._
-
----
-
-## [P2-API] Codes are case-sensitive and people retype them
-<a id="p2-api-case-insensitive-codes"></a>
-
-**What:** `GET /AbC123` should resolve the same link as `GET /abc123`.
-
-**Why:** Short codes get read aloud, written down and retyped. Case-sensitivity
-turns a correct transcription into a 404, and the failure is indistinguishable
-from a dead link.
-
-**Acceptance criteria:**
-
-1. A code created as `abc123` resolves from `/ABC123` and `/AbC123`.
-2. Two codes differing only in case cannot both exist.
-3. The code returned at creation stays the canonical casing in `/stats`.
-
-**Touches:** `src/store.js`, `src/shorten.js`
-
-**Stage:** Ready
-**Effort estimate:** Quick
 
 ---
 
